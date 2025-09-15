@@ -6,6 +6,7 @@ export const apiConfig = {
   endpoints: {
     auth: {
       login: `${API_BASE_URL}/api/auth/login`,
+      refresh: `${API_BASE_URL}/api/auth/refresh`,
       signup: `${API_BASE_URL}/api/auth/signup`,
     },
     content: {

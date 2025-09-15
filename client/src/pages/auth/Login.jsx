@@ -91,6 +91,7 @@ const Login = ({ onLoginSuccess, hideLinks }) => {
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           email: formData.email.toLowerCase().trim(),
           password: formData.password,
@@ -100,7 +101,7 @@ const Login = ({ onLoginSuccess, hideLinks }) => {
       const data = await response.json();
 
       if (response.ok) {
-        // Store token and user data
+        // Store token and user data (refresh token stored as HttpOnly cookie)
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
 

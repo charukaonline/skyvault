@@ -24,6 +24,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
     private final ContentRepository contentRepository;
 
     public AuthResponse registerUser(SignupRequest request) {
@@ -48,7 +49,9 @@ public class UserService {
         user.setUpdatedAt(LocalDateTime.now());
 
         User savedUser = userRepository.save(user);
-        String token = jwtService.generateToken(savedUser);
+    String token = jwtService.generateToken(savedUser);
+    // create refresh token
+    String refreshToken = refreshTokenService.createRefreshToken(savedUser.getId()).getToken();
 
         AuthResponse.UserDto userDto = new AuthResponse.UserDto(
                 savedUser.getId(),
@@ -57,7 +60,7 @@ public class UserService {
                 savedUser.getRole()
         );
 
-        return new AuthResponse(token, userDto);
+        return new AuthResponse(token, refreshToken, userDto);
     }
 
     public AuthResponse loginUser(String email, String password) {
@@ -73,7 +76,8 @@ public class UserService {
             throw new PendingApprovalException("Your creator account is pending approval. Please wait for admin approval.");
         }
 
-        String token = jwtService.generateToken(user);
+    String token = jwtService.generateToken(user);
+    String refreshToken = refreshTokenService.createRefreshToken(user.getId()).getToken();
 
         AuthResponse.UserDto userDto = new AuthResponse.UserDto(
                 user.getId(),
@@ -82,7 +86,40 @@ public class UserService {
                 user.getRole()
         );
 
-        return new AuthResponse(token, userDto);
+        return new AuthResponse(token, refreshToken, userDto);
+    }
+
+    public AuthResponse refreshAccessToken(String refreshToken) {
+        RefreshTokenService rts = this.refreshTokenService;
+        var tokenOpt = rts.findByToken(refreshToken);
+        if (tokenOpt.isEmpty()) {
+            throw new RuntimeException("Invalid refresh token");
+        }
+
+        var stored = tokenOpt.get();
+        if (rts.isExpired(stored)) {
+            // delete expired token
+            rts.deleteByToken(refreshToken);
+            throw new RuntimeException("Refresh token expired");
+        }
+
+        User user = userRepository.findById(stored.getUserId())
+                .orElseThrow(() -> new RuntimeException("User not found for refresh token"));
+
+        // rotate: delete old token and create a new one
+        rts.deleteByToken(refreshToken);
+        String newRefresh = rts.createRefreshToken(user.getId()).getToken();
+
+        String newAccess = jwtService.generateToken(user);
+
+        AuthResponse.UserDto userDto = new AuthResponse.UserDto(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole()
+        );
+
+        return new AuthResponse(newAccess, newRefresh, userDto);
     }
 
     public void createDefaultUser(String email, String name, String password, User.UserRole role) {
