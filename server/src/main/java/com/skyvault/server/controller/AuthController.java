@@ -23,6 +23,7 @@ import java.util.Map;
 @CrossOrigin(origins = {"http://localhost:5173", "http://localhost:3000"}, allowCredentials = "true")
 public class AuthController {
     private final UserService userService;
+    private final com.skyvault.server.service.RefreshTokenService refreshTokenService;
     
     @PostMapping("/signup")
     public ResponseEntity<?> register(@Valid @RequestBody SignupRequest request) {
@@ -134,5 +135,32 @@ public class AuthController {
             }
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(
+            HttpServletRequest httpRequest,
+            @org.springframework.web.bind.annotation.CookieValue(value = "refreshToken", required = false) String refreshCookie
+    ) {
+        // Delete token from DB if present
+        if (refreshCookie != null && !refreshCookie.isBlank()) {
+            try {
+                refreshTokenService.deleteByToken(refreshCookie);
+            } catch (Exception ignored) {
+            }
+        }
+
+        // Clear cookie
+        ResponseCookie cookie = ResponseCookie.from("refreshToken", "")
+                .httpOnly(true)
+                .secure(httpRequest.isSecure())
+                .path("/")
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+
+        Map<String, String> resp = new HashMap<>();
+        resp.put("message", "Logged out");
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(resp);
     }
 }

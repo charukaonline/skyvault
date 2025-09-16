@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, Menu, X } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Header = () => {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { user, logout } = useAuth();
 
   return (
     <nav className="container mx-auto px-4 sm:px-6 py-4 sm:py-6">
@@ -32,19 +34,36 @@ const Header = () => {
           >
             Explore Contents
           </Link>
-          <Button
-            variant="ghost"
-            className="text-white hover:text-blue-400"
-            onClick={() => navigate("/auth/login")}
-          >
-            Sign In
-          </Button>
-          <Button
-            className="bg-blue-600 hover:bg-blue-700 text-white"
-            onClick={() => navigate("/auth/signup")}
-          >
-            Get Started
-          </Button>
+          {!user ? (
+            <>
+              <Button
+                variant="ghost"
+                className="text-white hover:text-blue-400"
+                onClick={() => navigate("/auth/login")}
+              >
+                Sign In
+              </Button>
+              <Button
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+                onClick={() => navigate("/auth/signup")}
+              >
+                Get Started
+              </Button>
+            </>
+          ) : (
+            <>
+              <span className="text-white mr-2">{user.name}</span>
+              <Button
+                variant="ghost"
+                className="text-white hover:text-blue-400"
+                onClick={() => {
+                  logout();
+                }}
+              >
+                Sign Out
+              </Button>
+            </>
+          )}
         </div>
         {/* Mobile Hamburger */}
         <button
@@ -76,25 +95,40 @@ const Header = () => {
           >
             Explore Contents
           </Link>
-          <Button
-            variant="ghost"
-            className="text-white hover:text-blue-400 w-full justify-start"
-            onClick={() => {
-              setMobileOpen(false);
-              navigate("/auth/login");
-            }}
-          >
-            Sign In
-          </Button>
-          <Button
-            className="bg-blue-600 hover:bg-blue-700 text-white w-full"
-            onClick={() => {
-              setMobileOpen(false);
-              navigate("/auth/signup");
-            }}
-          >
-            Get Started
-          </Button>
+          {!user ? (
+            <>
+              <Button
+                variant="ghost"
+                className="text-white hover:text-blue-400 w-full justify-start"
+                onClick={() => {
+                  setMobileOpen(false);
+                  navigate("/auth/login");
+                }}
+              >
+                Sign In
+              </Button>
+              <Button
+                className="bg-blue-600 hover:bg-blue-700 text-white w-full"
+                onClick={() => {
+                  setMobileOpen(false);
+                  navigate("/auth/signup");
+                }}
+              >
+                Get Started
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="ghost"
+              className="text-white hover:text-blue-400 w-full justify-start"
+              onClick={() => {
+                setMobileOpen(false);
+                logout();
+              }}
+            >
+              Sign Out
+            </Button>
+          )}
         </div>
       )}
     </nav>
