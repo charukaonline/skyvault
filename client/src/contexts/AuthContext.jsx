@@ -33,15 +33,10 @@ export const AuthProvider = ({ children }) => {
   const logout = async (opts = {}) => {
     try {
       // call server to clear refresh cookie
-      await fetch(
-        `${
-          process.env.VITE_API_BASE_URL || "http://localhost:8080"
-        }/api/auth/logout`,
-        {
-          method: "POST",
-          credentials: "include",
-        }
-      );
+      await apiFetch(apiConfig.endpoints.auth.logout, {
+        method: "POST",
+        credentials: "include",
+      });
     } catch (err) {
       // ignore errors
     }

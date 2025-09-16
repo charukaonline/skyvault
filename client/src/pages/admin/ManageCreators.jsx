@@ -26,6 +26,7 @@ import {
   Search,
 } from "lucide-react";
 import { apiConfig } from "@/config/api";
+import apiFetch from "@/lib/api";
 
 const ManageCreators = () => {
   const { showSuccess, showError } = useNotification();
@@ -43,16 +44,9 @@ const ManageCreators = () => {
     try {
       setLoading(true);
 
-      // Fetch all creators and pending creators from API
-      const token = localStorage.getItem("token");
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      };
-
       const [creatorsResponse, pendingResponse] = await Promise.all([
-        fetch(apiConfig.endpoints.admin.creators, { headers }),
-        fetch(apiConfig.endpoints.admin.creatorsPending, { headers }),
+        apiFetch(apiConfig.endpoints.admin.creators),
+        apiFetch(apiConfig.endpoints.admin.creatorsPending),
       ]);
 
       if (!creatorsResponse.ok || !pendingResponse.ok) {
@@ -82,15 +76,10 @@ const ManageCreators = () => {
     setActionLoading((prev) => ({ ...prev, [`approve_${creatorId}`]: true }));
 
     try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(
+      const response = await apiFetch(
         apiConfig.endpoints.admin.approveCreator(creatorId),
         {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
         }
       );
 
@@ -130,15 +119,10 @@ const ManageCreators = () => {
     setActionLoading((prev) => ({ ...prev, [`reject_${creatorId}`]: true }));
 
     try {
-      const token = localStorage.getItem("token");
-      const response = await fetch(
+      const response = await apiFetch(
         apiConfig.endpoints.admin.rejectCreator(creatorId),
         {
           method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
         }
       );
 

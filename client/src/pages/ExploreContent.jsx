@@ -16,6 +16,8 @@ import {
 import { useCart } from "@/contexts/CartContext";
 import { useNotification } from "@/contexts/NotificationContext";
 import Login from "./auth/Login";
+import apiFetch from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -51,13 +53,18 @@ const ExploreContent = () => {
   const [checkoutSuccess, setCheckoutSuccess] = useState("");
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/content/explore`)
-      .then((res) => res.json())
-      .then((data) => {
+    (async () => {
+      try {
+        const res = await apiFetch(`/api/content/explore`);
+        const data = await res.json();
         setContents(data.content || []);
         setFiltered(data.content || []);
-      })
-      .finally(() => setLoading(false));
+      } catch (err) {
+        console.error("Failed to load explore content", err);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
   useEffect(() => {
@@ -95,14 +102,7 @@ const ExploreContent = () => {
   const isInCart = (contentId) => cart.includes(contentId);
 
   // Helper to check if user is a logged-in buyer
-  const getUser = () => {
-    try {
-      return JSON.parse(localStorage.getItem("user"));
-    } catch {
-      return null;
-    }
-  };
-  const user = getUser();
+  const { user } = useAuth();
   const isBuyer = user && user.role === "buyer";
 
   // Helper to get creator info for cart
@@ -480,13 +480,8 @@ const ExploreContent = () => {
                   cart.forEach((id) => formData.append("contentIds", id));
                   formData.append("slip", slipFile);
                   try {
-                    const res = await fetch(`${API_BASE}/api/cart/checkout`, {
+                    const res = await apiFetch(`/api/cart/checkout`, {
                       method: "POST",
-                      headers: {
-                        Authorization: `Bearer ${localStorage.getItem(
-                          "token"
-                        )}`,
-                      },
                       body: formData,
                     });
                     const data = await res.json();

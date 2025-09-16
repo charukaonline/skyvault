@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { apiConfig } from "@/config/api";
+import apiFetch from "@/lib/api";
 
 const Login = ({ onLoginSuccess, hideLinks }) => {
   const { showError } = useNotification();
@@ -86,19 +87,15 @@ const Login = ({ onLoginSuccess, hideLinks }) => {
     setLoading(true);
 
     try {
-      const response = await fetch(apiConfig.endpoints.auth.login, {
+      const response = await apiFetch(apiConfig.endpoints.auth.login, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
         body: JSON.stringify({
           email: formData.email.toLowerCase().trim(),
           password: formData.password,
         }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (response.ok) {
         // Store token and user data (refresh token stored as HttpOnly cookie)
@@ -116,9 +113,7 @@ const Login = ({ onLoginSuccess, hideLinks }) => {
         // Immediate redirect to role-specific dashboard
         switch (data.user.role) {
           case "admin":
-            navigate("/admin/dashboard", {
-              replace: true,
-            });
+            navigate("/admin/dashboard", { replace: true });
             break;
           case "creator":
             navigate(`/creator/${data.user.id}/${data.user.email}`, {
@@ -150,6 +145,7 @@ const Login = ({ onLoginSuccess, hideLinks }) => {
           );
         } else if (
           response.status === 403 &&
+          data.message &&
           data.message.includes("pending approval")
         ) {
           // Handle pending approval case
@@ -161,7 +157,7 @@ const Login = ({ onLoginSuccess, hideLinks }) => {
         } else {
           showError(
             "Login Failed",
-            data.message || "Something went wrong. Please try again."
+            (data && data.message) || "Something went wrong. Please try again."
           );
         }
       }

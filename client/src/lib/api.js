@@ -14,10 +14,14 @@ export async function apiFetch(url, options = {}) {
   const token = localStorage.getItem("token");
 
   const headers = new Headers(options.headers || {});
-  headers.set(
-    "Content-Type",
-    headers.get("Content-Type") || "application/json"
-  );
+  // Only set a default Content-Type when the body is not FormData
+  const body = options.body;
+  if (!(body instanceof FormData)) {
+    headers.set(
+      "Content-Type",
+      headers.get("Content-Type") || "application/json"
+    );
+  }
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const opts = {

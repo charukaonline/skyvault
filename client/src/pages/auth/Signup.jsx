@@ -118,12 +118,8 @@ const Signup = () => {
     setLoading(true);
 
     try {
-      const response = await fetch(apiConfig.endpoints.auth.signup, {
+      const response = await apiFetch(apiConfig.endpoints.auth.signup, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
         body: JSON.stringify({
           name: formData.name.trim(),
           email: formData.email.toLowerCase().trim(),

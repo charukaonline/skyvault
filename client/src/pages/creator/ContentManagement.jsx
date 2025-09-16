@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useNotification } from "@/contexts/NotificationContext";
 import { apiConfig } from "@/config/api";
+import apiFetch from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -45,24 +47,10 @@ const OriginalFileDownloader = ({ mediaFiles, title, contentId, onClose }) => {
     try {
       setLoading(true);
       setError(null);
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        throw new Error("Authentication required");
-      }
-
       console.log(`Fetching download URLs for content: ${contentId}`);
 
-      const response = await fetch(
-        `${
-          import.meta.env.VITE_API_BASE_URL
-        }/api/content/access/${contentId}/download-all?expirationMinutes=60`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
+      const response = await apiFetch(
+        `/api/content/access/${contentId}/download-all?expirationMinutes=60`
       );
 
       if (!response.ok) {
@@ -464,13 +452,7 @@ const ContentManagement = () => {
   const fetchContentData = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        showError("Error", "Authentication required");
-        navigate("/auth/login");
-        return;
-      }
+      // ensure user is authenticated via useAuth in components that call this
 
       const params = new URLSearchParams({
         page: pagination.page.toString(),
@@ -482,14 +464,8 @@ const ContentManagement = () => {
       if (searchTerm) params.append("search", searchTerm);
       if (filterStatus !== "all") params.append("status", filterStatus);
 
-      const response = await fetch(
-        `${apiConfig.endpoints.content.creatorContentFiltered}?${params}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
+      const response = await apiFetch(
+        `${apiConfig.endpoints.content.creatorContentFiltered}?${params}`
       );
 
       if (!response.ok) {
@@ -517,12 +493,7 @@ const ContentManagement = () => {
 
       if (!token) return;
 
-      const response = await fetch(apiConfig.endpoints.content.creatorStats, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await apiFetch(apiConfig.endpoints.content.creatorStats);
 
       if (response.ok) {
         const statsData = await response.json();
@@ -542,14 +513,10 @@ const ContentManagement = () => {
     if (window.confirm("Are you sure you want to delete this content?")) {
       try {
         const token = localStorage.getItem("token");
-        const response = await fetch(
+        const response = await apiFetch(
           apiConfig.endpoints.content.deleteContent(contentId),
           {
             method: "DELETE",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
           }
         );
 
