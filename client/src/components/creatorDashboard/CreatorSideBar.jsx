@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Camera,
   Upload,
@@ -83,11 +84,16 @@ const CreatorSideBar = () => {
     },
   ];
 
+  const { user } = useAuth();
+
   const handleItemClick = (item) => {
     setActiveItem(item.id);
 
-    // Get current user info from localStorage
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    // If no user, redirect to login
+    if (!user) {
+      navigate("/auth/login");
+      return;
+    }
 
     // Navigate to the correct path based on item
     switch (item.id) {

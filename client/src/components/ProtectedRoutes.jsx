@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import { Loader2 } from "lucide-react";
 
 const ProtectedRoutes = ({ children, allowedRoles = [] }) => {
@@ -8,19 +9,18 @@ const ProtectedRoutes = ({ children, allowedRoles = [] }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthorized, setIsAuthorized] = useState(false);
 
+  const { user, logout } = useAuth();
+
   useEffect(() => {
     const checkAuth = () => {
-      const token = localStorage.getItem("token");
-      const user = localStorage.getItem("user");
-
-      if (!token || !user) {
+      if (!user) {
         // No authentication data, redirect to login
         navigate("/auth/login", { replace: true });
         return;
       }
 
       try {
-        const userData = JSON.parse(user);
+        const userData = user;
 
         // For admin routes, no URL parameters needed
         if (userData.role === "admin" && allowedRoles.includes("admin")) {
@@ -65,10 +65,8 @@ const ProtectedRoutes = ({ children, allowedRoles = [] }) => {
             case "creator":
               // Check if creator is approved before redirecting
               if (userData.approved === false) {
-                // Creator not approved, redirect to login with message
-                localStorage.removeItem("token");
-                localStorage.removeItem("user");
-                navigate("/auth/login", { replace: true });
+                // Creator not approved, log out and redirect to login
+                logout();
                 return;
               }
               navigate(`/creator/${userData.id}/${userData.email}`, {
@@ -92,19 +90,16 @@ const ProtectedRoutes = ({ children, allowedRoles = [] }) => {
           userData.approved === false
         ) {
           // Creator not approved, clear session and redirect to login
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          navigate("/auth/login", { replace: true });
+          logout();
           return;
         }
 
         // User is authenticated and authorized
         setIsAuthorized(true);
       } catch (error) {
-        console.error("Error parsing user data:", error);
+        console.error("Error handling user data:", error);
         // Clear invalid data and redirect to login
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        logout();
         navigate("/auth/login", { replace: true });
       } finally {
         setIsLoading(false);
@@ -112,7 +107,7 @@ const ProtectedRoutes = ({ children, allowedRoles = [] }) => {
     };
 
     checkAuth();
-  }, [navigate, allowedRoles, userId, email]);
+  }, [navigate, allowedRoles, userId, email, user, logout]);
 
   if (isLoading) {
     return (

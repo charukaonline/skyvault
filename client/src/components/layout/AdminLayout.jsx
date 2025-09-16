@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useNotification } from "@/contexts/NotificationContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import {
   Users,
@@ -23,9 +24,10 @@ const AdminLayout = ({ children }) => {
   const { showSuccess } = useNotification();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const { user: authUser, logout } = useAuth();
+
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    logout({ redirect: false });
     showSuccess("Logged Out", "You have been successfully logged out.");
     navigate("/auth/login");
   };
@@ -81,7 +83,7 @@ const AdminLayout = ({ children }) => {
     },
   ];
 
-  const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const currentUser = authUser || {};
 
   return (
     <div className="min-h-screen bg-slate-900 flex">

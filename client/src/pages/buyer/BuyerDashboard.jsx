@@ -13,6 +13,8 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { apiFetch } from "@/lib/api";
 import { useNavigate, useParams } from "react-router-dom";
 import { useNotification } from "@/contexts/NotificationContext";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,6 +26,7 @@ const BuyerDashboard = () => {
   const navigate = useNavigate();
   const { userId, email } = useParams();
   const [user, setUser] = useState(null);
+  const { logout } = useAuth();
   const { showSuccess, showError } = useNotification();
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
@@ -57,9 +60,8 @@ const BuyerDashboard = () => {
     const fetchOrdersAndContents = async () => {
       setLoadingOrders(true);
       try {
-        const token = localStorage.getItem("token");
-        const res = await fetch(`${API_BASE}/api/orders/my-approved`, {
-          headers: { Authorization: `Bearer ${token}` },
+        const res = await apiFetch(`/api/orders/my-approved`, {
+          method: "GET",
         });
         if (!res.ok) throw new Error("Failed to fetch orders");
         const data = await res.json();
@@ -74,7 +76,10 @@ const BuyerDashboard = () => {
         const contentResults = await Promise.all(
           allContentIds.map(async (cid) => {
             try {
-              const cres = await fetch(`${API_BASE}/api/content/public/${cid}`);
+              const cres = await apiFetch(`/api/content/public/${cid}`, {
+                method: "GET",
+                credentials: "include",
+              });
               if (!cres.ok) return null;
               const cdata = await cres.json();
               return [cid, cdata];
@@ -102,10 +107,9 @@ const BuyerDashboard = () => {
   const fetchDownloadUrls = async (contentId) => {
     setDownloading(true);
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(
-        `${API_BASE}/api/content/access/${contentId}/download-all?expirationMinutes=60`,
-        { headers: { Authorization: `Bearer ${token}` } }
+      const res = await apiFetch(
+        `/api/content/access/${contentId}/download-all?expirationMinutes=60`,
+        { method: "GET" }
       );
       if (!res.ok) throw new Error("Failed to get download URLs");
       const data = await res.json();
@@ -132,9 +136,7 @@ const BuyerDashboard = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/auth/login", { replace: true });
+    logout();
   };
 
   return (
