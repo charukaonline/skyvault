@@ -23,10 +23,10 @@ import Orders from "./pages/creator/Orders";
 
 function App() {
   return (
-    <NotificationProvider>
-      <CartProvider>
-        <Router>
-          <AuthProvider>
+    <Router>
+      <NotificationProvider>
+        <AuthProvider>
+          <CartProvider>
             <Routes>
               {/* Public Routes */}
               <Route
@@ -155,10 +155,10 @@ function App() {
               {/* Catch all route */}
               <Route path="*" element={<NotFound404 />} />
             </Routes>
-          </AuthProvider>
-        </Router>
-      </CartProvider>
-    </NotificationProvider>
+          </CartProvider>
+        </AuthProvider>
+      </NotificationProvider>
+    </Router>
   );
 }
 

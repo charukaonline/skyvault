@@ -42,7 +42,7 @@ const NotFound404 = () => {
         </div>
 
         {/* Lost drone animation styles */}
-        <style jsx>{`
+        <style>{`
           /* Lost Camera 1 - Erratic zigzag movement */
           .drone-container-lost-1 {
             position: absolute;
@@ -192,8 +192,9 @@ const NotFound404 = () => {
 
           <div className="animate-fade-in-up delay-500">
             <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
-              Oops! Our aerial scouts couldn't locate the page you're looking for.
-              It seems to have drifted beyond our flight path. Let's navigate you back to familiar skies.
+              Oops! Our aerial scouts couldn't locate the page you're looking
+              for. It seems to have drifted beyond our flight path. Let's
+              navigate you back to familiar skies.
             </p>
           </div>
 

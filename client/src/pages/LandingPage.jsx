@@ -96,7 +96,7 @@ const LandingPage = () => {
         </div>
 
         {/* Add drone animation styles */}
-        <style jsx>{`
+        <style>{`
           /* Camera 1 - Large circular orbit covering full width */
           .drone-container-1 {
             position: absolute;
