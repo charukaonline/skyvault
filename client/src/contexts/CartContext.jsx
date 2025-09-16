@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { apiConfig } from "@/config/api";
+import apiFetch from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 
 const CartContext = createContext();
 
@@ -8,13 +10,11 @@ export const useCart = () => useContext(CartContext);
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState([]);
   const [creatorId, setCreatorId] = useState(null);
-  const token = localStorage.getItem("token");
+  const { user } = useAuth();
 
   const fetchCart = async () => {
-    if (!token) return;
-    const res = await fetch(apiConfig.endpoints.cart.get, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    if (!user) return;
+    const res = await apiFetch(apiConfig.endpoints.cart.get);
     if (res.ok) {
       const data = await res.json();
       setCart(Array.isArray(data.cart) ? data.cart : []);
@@ -24,22 +24,18 @@ export const CartProvider = ({ children }) => {
 
   useEffect(() => {
     fetchCart();
-    // eslint-disable-next-line
-  }, [token]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const addToCart = async (contentId, contentCreatorId) => {
-    if (!token) return;
+    if (!user) return;
     // Restrict to single creator
     if (creatorId && creatorId !== contentCreatorId) {
       alert("You can only add items from one creator at a time.");
       return;
     }
-    await fetch(apiConfig.endpoints.cart.add, {
+    await apiFetch(apiConfig.endpoints.cart.add, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
       body: JSON.stringify({ contentId, creatorId: contentCreatorId }),
     });
     setCart((prev) => [...new Set([...prev, contentId])]);
@@ -47,13 +43,9 @@ export const CartProvider = ({ children }) => {
   };
 
   const removeFromCart = async (contentId) => {
-    if (!token) return;
-    await fetch(apiConfig.endpoints.cart.remove, {
+    if (!user) return;
+    await apiFetch(apiConfig.endpoints.cart.remove, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
       body: JSON.stringify({ contentId }),
     });
     setCart((prev) => prev.filter((id) => id !== contentId));
@@ -62,10 +54,9 @@ export const CartProvider = ({ children }) => {
   };
 
   const clearCart = async () => {
-    if (!token) return;
-    await fetch(apiConfig.endpoints.cart.clear, {
+    if (!user) return;
+    await apiFetch(apiConfig.endpoints.cart.clear, {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
     });
     setCart([]);
     setCreatorId(null);

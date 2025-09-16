@@ -1,17 +1,17 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 const AuthenticatedUser = ({ children }) => {
   const navigate = useNavigate();
 
-  useEffect(() => {
-    // Check if user is already logged in
-    const token = localStorage.getItem("token");
-    const user = localStorage.getItem("user");
+  const { user } = useAuth();
 
-    if (token && user) {
+  useEffect(() => {
+    // If user is already logged in, redirect based on role
+    if (user) {
       try {
-        const userData = JSON.parse(user);
+        const userData = user;
 
         // Redirect based on user role
         switch (userData.role) {
@@ -31,13 +31,10 @@ const AuthenticatedUser = ({ children }) => {
             break;
         }
       } catch (error) {
-        console.error("Error parsing user data:", error);
-        // Clear invalid data
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
+        console.error("Error handling user data:", error);
       }
     }
-  }, [navigate]);
+  }, [navigate, user]);
 
   // If user is not authenticated, render the auth page
   return <>{children}</>;

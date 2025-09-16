@@ -31,12 +31,8 @@ const ModerateContent = () => {
     try {
       const params = new URLSearchParams();
       if (statusFilter !== "all") params.append("status", statusFilter);
-      const token = localStorage.getItem("token");
-      const res = await fetch(
-        `${apiConfig.endpoints.admin.content}?${params}`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+      const res = await apiFetch(
+        apiConfig.endpoints.admin.content + `?${params}`
       );
       const data = await res.json();
       setContents(
@@ -51,12 +47,10 @@ const ModerateContent = () => {
   const handleStatusUpdate = async (id, status) => {
     setActionLoading((prev) => ({ ...prev, [id]: true }));
     try {
-      const token = localStorage.getItem("token");
-      await fetch(
+      await apiFetch(
         apiConfig.endpoints.admin.updateContentStatus(id) + `?status=${status}`,
         {
           method: "PUT",
-          headers: { Authorization: `Bearer ${token}` },
         }
       );
       setRefresh((r) => r + 1);

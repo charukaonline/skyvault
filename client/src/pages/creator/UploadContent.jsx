@@ -310,10 +310,8 @@ const UploadContent = () => {
         setUploadProgress(0);
       };
 
-      // Test server connection first
-      const testResponse = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/api/test-db`
-      );
+      // Test server connection first using apiFetch so credentials/refresh are handled
+      const testResponse = await apiFetch(`/api/test-db`);
       if (!testResponse.ok) {
         throw new Error("Server is not responding. Please try again later.");
       }
@@ -326,7 +324,11 @@ const UploadContent = () => {
         "POST",
         `${import.meta.env.VITE_API_BASE_URL}/api/content/creator/upload`
       );
-      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+      // XHR cannot use fetch's automatic retry/refresh logic. Read the current access token
+      // directly when starting the upload so the request has Authorization header.
+      const currentToken = localStorage.getItem("token");
+      if (currentToken)
+        xhr.setRequestHeader("Authorization", `Bearer ${currentToken}`);
       xhr.send(uploadFormData);
     } catch (error) {
       console.error("S3 upload submit error:", error);

@@ -6,6 +6,7 @@ import CreatorHeader from "@/components/creatorDashboard/CreatorHeader";
 import CreatorSideBar from "@/components/creatorDashboard/CreatorSideBar";
 import { Eye, Check, X, Loader2, Download } from "lucide-react";
 import { useNotification } from "@/contexts/NotificationContext";
+import apiFetch from "@/lib/api";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
@@ -32,10 +33,7 @@ const Orders = () => {
   const fetchOrders = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${API_BASE}/api/orders/creator/orders`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await apiFetch(`/api/orders/creator/orders`);
       const data = await res.json();
       setOrders(data.orders || []);
     } catch (e) {
@@ -51,15 +49,10 @@ const Orders = () => {
     if (!window.confirm(confirmMsg)) return;
 
     try {
-      const token = localStorage.getItem("token");
-      // Use the correct creator endpoint for approve/reject
-      const res = await fetch(
-        `${API_BASE}/api/orders/creator/${orderId}/${action}`,
-        {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      // Use apiFetch which will include Authorization and refresh logic
+      const res = await apiFetch(`/api/orders/creator/${orderId}/${action}`, {
+        method: "POST",
+      });
       if (!res.ok) {
         if (res.status === 403) {
           showError("You are not authorized to perform this action.");
@@ -94,12 +87,8 @@ const Orders = () => {
     setSelectedSlipType("");
     setShowSlipModal(true); // open modal immediately, show spinner
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(
-        `${API_BASE}/api/orders/creator/${order.id}/slip-url?expirationMinutes=10`,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+      const res = await apiFetch(
+        `/api/orders/creator/${order.id}/slip-url?expirationMinutes=10`
       );
       if (!res.ok) {
         const data = await res.json();

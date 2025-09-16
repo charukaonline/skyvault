@@ -15,11 +15,13 @@ import { useNavigate, useParams } from "react-router-dom";
 import CreatorHeader from "@/components/creatorDashboard/CreatorHeader";
 import CreatorSideBar from "@/components/creatorDashboard/CreatorSideBar";
 import { apiConfig } from "@/config/api";
+import apiFetch from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
 
 const CreatorDashboard = () => {
   const navigate = useNavigate();
   const { userId, email } = useParams();
-  const [user, setUser] = useState(null);
+  // use the authenticated user from context
   const [stats, setStats] = useState({
     totalViews: 0,
     totalDownloads: 0,
@@ -28,45 +30,25 @@ const CreatorDashboard = () => {
   const [recentContent, setRecentContent] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const { user } = useAuth();
   useEffect(() => {
-    const userData = localStorage.getItem("user");
-    if (userData) {
-      try {
-        const parsedUser = JSON.parse(userData);
-        setUser(parsedUser);
-
-        // Validate URL parameters
-        if (userId !== parsedUser.id || email !== parsedUser.email) {
-          navigate(`/creator/${parsedUser.id}/${parsedUser.email}`, {
-            replace: true,
-          });
-        }
-
-        fetchDashboardData();
-      } catch (error) {
-        console.error("Error parsing user data:", error);
-        navigate("/auth/login", { replace: true });
+    if (user) {
+      if (userId !== user.id || email !== user.email) {
+        navigate(`/creator/${user.id}/${user.email}`, { replace: true });
+        return;
       }
+      fetchDashboardData();
+    } else {
+      navigate("/auth/login", { replace: true });
     }
-  }, [userId, email, navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, userId, email]);
 
   const fetchDashboardData = async () => {
     try {
-      const token = localStorage.getItem("token");
-
-      if (!token) return;
-
-      // Fetch stats
-      const statsResponse = await fetch(
-        apiConfig.endpoints.content.creatorStats,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
+      const statsResponse = await apiFetch(
+        apiConfig.endpoints.content.creatorStats
       );
-
       if (statsResponse.ok) {
         const statsData = await statsResponse.json();
         setStats({
@@ -76,17 +58,9 @@ const CreatorDashboard = () => {
         });
       }
 
-      // Fetch recent content
-      const contentResponse = await fetch(
-        `${apiConfig.endpoints.content.creatorContentFiltered}?page=0&size=3&sortBy=createdAt&sortDir=desc`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
+      const contentResponse = await apiFetch(
+        `${apiConfig.endpoints.content.creatorContentFiltered}?page=0&size=3&sortBy=createdAt&sortDir=desc`
       );
-
       if (contentResponse.ok) {
         const contentData = await contentResponse.json();
         setRecentContent(contentData.content || []);

@@ -1,11 +1,14 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 
+import apiFetch from "@/lib/api";
+
 export const apiConfig = {
   baseUrl: API_BASE_URL,
   endpoints: {
     auth: {
       login: `${API_BASE_URL}/api/auth/login`,
+      refresh: `${API_BASE_URL}/api/auth/refresh`,
       signup: `${API_BASE_URL}/api/auth/signup`,
     },
     content: {
@@ -62,12 +65,7 @@ export const apiConfig = {
 // Test connection utility
 export const testConnection = async () => {
   try {
-    const response = await fetch(apiConfig.endpoints.test.connection, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
+    const response = await apiFetch(`/api/test-db`);
     return response.ok;
   } catch (error) {
     console.error("Connection test failed:", error);

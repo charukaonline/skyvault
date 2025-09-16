@@ -27,6 +27,8 @@ import {
   UserX,
   AlertCircle,
 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import apiFetch from "@/lib/api";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -45,12 +47,10 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState({});
 
-  useEffect(() => {
-    // Check if user is admin and logged in
-    const token = localStorage.getItem("token");
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
+  const { user } = useAuth();
 
-    if (!token || user.role !== "admin") {
+  useEffect(() => {
+    if (!user || user.role !== "admin") {
       showError(
         "Access Denied",
         "You don't have permission to access this page."
@@ -58,95 +58,10 @@ const AdminDashboard = () => {
       navigate("/auth/login");
       return;
     }
-
     setAdminData(user);
     fetchDashboardData();
-  }, [navigate, showError]);
-
-  const fetchDashboardData = async () => {
-    try {
-      // Simulate API calls - replace with actual endpoints
-      setTimeout(() => {
-        const mockUsers = [
-          {
-            id: 1,
-            name: "John Doe",
-            email: "john@example.com",
-            role: "creator",
-            joinDate: "2024-01-15",
-            status: "active",
-            approved: true,
-          },
-          {
-            id: 2,
-            name: "Jane Smith",
-            email: "jane@example.com",
-            role: "buyer",
-            joinDate: "2024-01-14",
-            status: "active",
-            approved: true,
-          },
-          {
-            id: 3,
-            name: "Mike Johnson",
-            email: "mike@example.com",
-            role: "creator",
-            joinDate: "2024-01-13",
-            status: "pending",
-            approved: false,
-          },
-          {
-            id: 4,
-            name: "Sarah Wilson",
-            email: "sarah@example.com",
-            role: "buyer",
-            joinDate: "2024-01-12",
-            status: "active",
-            approved: true,
-          },
-          {
-            id: 5,
-            name: "David Brown",
-            email: "david@example.com",
-            role: "creator",
-            joinDate: "2024-01-11",
-            status: "suspended",
-            approved: true,
-          },
-          {
-            id: 6,
-            name: "Alex Thompson",
-            email: "alex@example.com",
-            role: "creator",
-            joinDate: "2024-01-10",
-            status: "pending",
-            approved: false,
-          },
-        ];
-
-        const pending = mockUsers.filter(
-          (user) => user.role === "creator" && !user.approved
-        );
-
-        setStats({
-          totalUsers: mockUsers.length,
-          totalCreators: mockUsers.filter((u) => u.role === "creator").length,
-          totalBuyers: mockUsers.filter((u) => u.role === "buyer").length,
-          pendingCreators: pending.length,
-          totalSales: 342,
-          revenue: 28750,
-        });
-
-        setUsers(mockUsers);
-        setPendingCreators(pending);
-        setLoading(false);
-      }, 1000);
-    } catch (error) {
-      console.error("Error fetching dashboard data:", error);
-      showError("Error", "Failed to load dashboard data");
-      setLoading(false);
-    }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const handleApproveCreator = async (userId) => {
     setActionLoading((prev) => ({ ...prev, [`approve_${userId}`]: true }));

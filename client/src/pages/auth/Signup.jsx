@@ -118,11 +118,8 @@ const Signup = () => {
     setLoading(true);
 
     try {
-      const response = await fetch(apiConfig.endpoints.auth.signup, {
+      const response = await apiFetch(apiConfig.endpoints.auth.signup, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify({
           name: formData.name.trim(),
           email: formData.email.toLowerCase().trim(),
@@ -134,7 +131,7 @@ const Signup = () => {
       const data = await response.json();
 
       if (response.ok) {
-        // Store token and user data
+        // Store token and user data (refresh token is stored as HttpOnly cookie)
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
 
